@@ -1,0 +1,4 @@
+{
+  "amount": {"type": "quote", "instructions": "How much money was raised in the {item}?"},
+  "leads": {"type": "quote", "instructions": "Who led the {item}?"}
+}

@@ -1,0 +1,8 @@
+{
+  "relevant": {"type": "noul", "instructions": "Is this story about a company that raised money from investors?"},
+  "company": {"type": "quote", "instructions": "Which company raised the money?"},
+  "based": {"type": "quote", "instructions": "Where is the company based?"},
+  "valuation": {"type": "quote", "instructions": "What is the company's valuation?"},
+  "use_of_money": {"type": "quote", "instructions": "What will the new money be spent on?"},
+  "items": {"type": "quote", "instructions": "What is the name of each new funding round in this story, such as seed or Series B?"}
+}
