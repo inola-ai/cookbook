@@ -1,5 +1,5 @@
 {
-  "relevant": {"type": "noul", "instructions": "Is this story about a company that raised money from investors?"},
+  "relevant": {"type": "noul", "instructions": "Does this story announce a new investment round that a private company has closed?"},
   "company": {"type": "quote", "instructions": "Which company raised the money?"},
   "based": {"type": "quote", "instructions": "Where is the company based?"},
   "valuation": {"type": "quote", "instructions": "What is the company's valuation?"},
