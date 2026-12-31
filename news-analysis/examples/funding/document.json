@@ -1,8 +1,11 @@
 {
   "relevant": {"type": "noul", "instructions": "Does this story announce a new investment round that a private company has closed?"},
+  "not_final": {"type": "noul", "instructions": "Does the story say that the deal is not final yet, for example that the company is in talks or close to a deal?"},
+  "new_money": {"type": "noul", "instructions": "Does the company itself receive new money from investors in this deal?"},
   "company": {"type": "quote", "instructions": "Which company raised the money?"},
+  "raised": {"type": "quote", "instructions": "How much new funding did the company raise?"},
   "based": {"type": "quote", "instructions": "Where is the company based?"},
   "valuation": {"type": "quote", "instructions": "What is the company's valuation?"},
-  "use_of_money": {"type": "quote", "instructions": "What will the new money be spent on?"},
+  "use_of_money": {"type": "quote", "instructions": "What does the company plan to do with the money?"},
   "items": {"type": "quote", "instructions": "What is the name of each new funding round in this story, such as seed or Series B?"}
 }

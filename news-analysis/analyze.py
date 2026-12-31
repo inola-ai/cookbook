@@ -1,10 +1,12 @@
 """Ask a folder of documents the same questions and build a table of quotes.
 
-Usage: python analyze.py QUESTIONS_FOLDER DOCUMENTS_FOLDER [--unnamed NAME] [--out table.csv]
+Usage: python analyze.py QUESTIONS_FOLDER DOCUMENTS_FOLDER [--unnamed NAME]
+                         [--single NAME ...] [--out table.csv]
 
 QUESTIONS_FOLDER holds two questionnaires:
-  document.json  asked about every document. Two names are special: "relevant" (yes or no) drops a document,
-                 "items" lists the things the document describes, such as funding rounds.
+  document.json  asked about every document. Yes-or-no questions choose the documents: the answer must be yes,
+                 or no if the name starts with "not_". The question named "items"
+                 lists the things the document describes, such as funding rounds.
   item.json      asked about every item found. "{item}" stands for its name.
 """
 
@@ -54,12 +56,15 @@ def questions_for(items: list[str], template: Questionnaire) -> Questionnaire:
     )
 
 
-def cells(answers: dict[str, QuoteAnswer], prefix: str = "") -> dict[str, str]:
-    return {
-        name.removeprefix(prefix): "; ".join(quotes(answer)) or "not stated"
-        for name, answer in answers.items()
-        if name.startswith(prefix)
-    }
+def cells(answers: dict[str, QuoteAnswer], single: list[str], prefix: str = "") -> dict[str, str]:
+    """Table cells. A question named in "single" has one answer, so only the best quote is kept."""
+    table = {}
+    for full_name, answer in answers.items():
+        if full_name.startswith(prefix):
+            name = full_name.removeprefix(prefix)
+            found = quotes(answer)
+            table[name] = "; ".join(found[:1] if name in single else found) or "not stated"
+    return table
 
 
 def main() -> None:
@@ -67,6 +72,7 @@ def main() -> None:
     parser.add_argument("questions", type=Path)
     parser.add_argument("documents", type=Path)
     parser.add_argument("--unnamed", default="item", help='what to ask about when no item is named, "new funding round"')
+    parser.add_argument("--single", nargs="*", default=[], help="questions with one answer, such as amount")
     parser.add_argument("--out", type=Path, default=Path("table.csv"))
     args = parser.parse_args()
 
@@ -78,17 +84,20 @@ def main() -> None:
     with InolaClient() as client:
         first = client.infer_many(documents, about_document, model=MODEL)
         for name, response in first.items():
-            if "relevant" in response.nouls and response.nouls["relevant"].noul < 0.5:
-                print("skipped:", name)
+            failed = [
+                q for q, answer in response.nouls.items() if (answer.noul >= 0.5) == q.startswith("not_")
+            ]
+            if failed:
+                print(f"skipped: {name} ({', '.join(failed)})")
                 continue
             found = dict(response.quotes)
             items = item_names(documents[name], found.pop("items")) or [args.unnamed]
-            row = {"file": name, **cells(found)}
+            row = {"file": name, **cells(found, args.single)}
             second = client.infer(documents[name], questions_for(items, about_item), model=MODEL)
             seen = []
             for i, item in enumerate(items):
-                facts = cells(second.quotes, f"{i}.")
-                if facts in seen:  # the same thing under two names
+                facts = cells(second.quotes, args.single, f"{i}.")
+                if facts in seen and set(facts.values()) != {"not stated"}:  # the same thing under two names
                     continue
                 seen.append(facts)
                 # A name that is also a fact, such as "$40M", is not a name.
